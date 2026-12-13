@@ -38,22 +38,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const totals = calculateMonthTotals(monthData);
 
-  const renderItemPercent = (amount: number) => {
-    if (totals.salary <= 0) {
-      return (
-        <span className="text-xs font-medium text-stone-400 dark:text-stone-500">
-          0.0%
-        </span>
-      );
-    }
-    const pct = (amount / totals.salary) * 100;
-    return (
-      <span className="rounded-md border border-gold-200 bg-gold-100/80 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-gold-900 dark:border-gold-800/60 dark:bg-gold-900/30 dark:text-gold-300">
-        {formatPercent(pct)}
-      </span>
-    );
-  };
-
   const handleAddExtraSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newExtraName.trim();
@@ -111,7 +95,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               Expense Ledger
             </h2>
             <p className="text-xs text-stone-500 dark:text-stone-400">
-              Percentage next to each item is of salary
+              Enter your monthly, people, and extra expenses
             </p>
           </div>
         </div>
@@ -135,16 +119,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   >
                     {item.label}
                   </label>
-                  <div className="flex items-center gap-2">
-                    <div className="w-32 sm:w-36">
-                      <AmountInput
-                        id={`exp-${item.key}`}
-                        value={amount}
-                        onChange={(val) => onChangeExpense(item.key, val)}
-                        ariaLabel={item.label}
-                      />
-                    </div>
-                    <div className="w-14 text-right">{renderItemPercent(amount)}</div>
+                  <div className="w-36 sm:w-40">
+                    <AmountInput
+                      id={`exp-${item.key}`}
+                      value={amount}
+                      onChange={(val) => onChangeExpense(item.key, val)}
+                      ariaLabel={item.label}
+                    />
                   </div>
                 </div>
               );
@@ -173,16 +154,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   >
                     {item.label}
                   </label>
-                  <div className="flex items-center gap-2">
-                    <div className="w-32 sm:w-36">
-                      <AmountInput
-                        id={`person-${item.key}`}
-                        value={amount}
-                        onChange={(val) => onChangePerson(item.key, val)}
-                        ariaLabel={item.label}
-                      />
-                    </div>
-                    <div className="w-14 text-right">{renderItemPercent(amount)}</div>
+                  <div className="w-36 sm:w-40">
+                    <AmountInput
+                      id={`person-${item.key}`}
+                      value={amount}
+                      onChange={(val) => onChangePerson(item.key, val)}
+                      ariaLabel={item.label}
+                    />
                   </div>
                 </div>
               );
@@ -218,14 +196,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     onChange={(e) => onUpdateExtra(extra.id, { name: e.target.value })}
                     className="min-h-[44px] min-w-[120px] flex-1 rounded-lg border border-gold-200 bg-ivory-50 px-3 text-sm font-medium text-stone-900 focus:border-gold-600 focus:outline-none dark:border-gold-800/60 dark:bg-obsidian-900 dark:text-gold-50"
                   />
-                  <div className="w-28 sm:w-32">
+                  <div className="w-32 sm:w-36">
                     <AmountInput
                       value={extra.amount}
                       onChange={(val) => onUpdateExtra(extra.id, { amount: val })}
                       ariaLabel={extra.name || 'Extra item amount'}
                     />
                   </div>
-                  <div className="w-12 text-right">{renderItemPercent(extra.amount)}</div>
                   <button
                     type="button"
                     onClick={() => onRemoveExtra(extra.id)}
