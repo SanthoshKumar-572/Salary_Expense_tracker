@@ -1,4 +1,4 @@
-const CACHE_NAME = 'salary-expense-tracker-v1';
+const CACHE_NAME = 'salary-expense-tracker-v2';
 const PRECACHE_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
