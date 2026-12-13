@@ -241,6 +241,8 @@ export function App() {
       >
         {activeTab === 'home' ? (
           <HomeScreen
+            monthKey={currentKey}
+            dataLoaded={loaded}
             monthData={currentMonthData}
             onChangeSalary={(salary) =>
               updateCurrentMonth((prev) => ({ ...prev, salary }))

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FileDown, Plus, Sparkles, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, FileDown, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import {
   MONTHLY_EXPENSE_ITEMS,
   PEOPLE_EXPENSE_ITEMS,
@@ -11,6 +11,8 @@ import { AmountInput } from './AmountInput';
 import { MonthlySpendingGraph } from './SpendingCharts';
 
 interface HomeScreenProps {
+  monthKey: string;
+  dataLoaded: boolean;
   monthData: MonthData;
   onChangeSalary: (value: number) => void;
   onChangeExpense: (key: string, value: number) => void;
@@ -23,6 +25,8 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  monthKey,
+  dataLoaded,
   monthData,
   onChangeSalary,
   onChangeExpense,
@@ -35,6 +39,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const [newExtraName, setNewExtraName] = useState('');
   const [newExtraAmount, setNewExtraAmount] = useState(0);
+  const [salaryHidden, setSalaryHidden] = useState<boolean>(monthData.salary > 0);
+  const [focusSalaryOnOpen, setFocusSalaryOnOpen] = useState(false);
+
+  // Sync collapsed state when switching months or when offline data finishes loading
+  useEffect(() => {
+    setSalaryHidden(monthData.salary > 0);
+    setFocusSalaryOnOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monthKey, dataLoaded]);
+
+  // Ensure salary input is visible if month gets cleared to 0
+  useEffect(() => {
+    if (monthData.salary <= 0 && salaryHidden) {
+      setSalaryHidden(false);
+    }
+  }, [monthData.salary, salaryHidden]);
 
   const totals = calculateMonthTotals(monthData);
 
@@ -56,32 +76,81 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Step 1: Salary */}
+      {/* Step 1: Salary (auto-hides once entered; tap Edit anytime to view/update) */}
       <section className="rounded-2xl border border-gold-300/80 bg-gradient-to-br from-ivory-50 via-gold-50/70 to-gold-100/40 p-4 shadow-sm dark:border-gold-800/70 dark:from-obsidian-900 dark:via-obsidian-900 dark:to-obsidian-800">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-gold-500 to-gold-700 text-xs font-bold text-white shadow-sm">
-              1
-            </span>
-            <div>
-              <h2 className="font-serif text-base font-bold text-velvet-800 dark:text-gold-100">
-                This Month&apos;s Salary
-              </h2>
-              <p className="text-xs text-stone-600 dark:text-stone-400">
-                Enter your total take-home salary
-              </p>
+        {salaryHidden ? (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-500 to-gold-700 text-xs font-bold text-white shadow-sm">
+                1
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-serif text-base font-bold text-velvet-800 dark:text-gold-100">
+                  Monthly Salary
+                </h2>
+                <p className="truncate text-xs font-medium text-gold-700 dark:text-gold-400">
+                  Saved • Tap Edit to view or update
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFocusSalaryOnOpen(true);
+                setSalaryHidden(false);
+              }}
+              className="flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-gold-300 bg-gold-100/90 px-3.5 text-xs font-bold text-gold-900 shadow-sm active:scale-95 dark:border-gold-700/60 dark:bg-obsidian-800 dark:text-gold-200"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Edit</span>
+            </button>
           </div>
-          <Sparkles className="h-4 w-4 text-gold-600 dark:text-gold-400" />
-        </div>
+        ) : (
+          <>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-gold-500 to-gold-700 text-xs font-bold text-white shadow-sm">
+                  1
+                </span>
+                <div>
+                  <h2 className="font-serif text-base font-bold text-velvet-800 dark:text-gold-100">
+                    This Month&apos;s Salary
+                  </h2>
+                  <p className="text-xs text-stone-600 dark:text-stone-400">
+                    Enter your total take-home salary
+                  </p>
+                </div>
+              </div>
+              {monthData.salary > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setSalaryHidden(true)}
+                  className="flex min-h-[36px] items-center gap-1 rounded-xl border border-gold-300 bg-gold-100/90 px-3 text-xs font-bold text-gold-900 active:scale-95 dark:border-gold-700/60 dark:bg-obsidian-800 dark:text-gold-200"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Done</span>
+                </button>
+              ) : (
+                <Sparkles className="h-4 w-4 text-gold-600 dark:text-gold-400" />
+              )}
+            </div>
 
-        <AmountInput
-          id="salary-input"
-          size="lg"
-          value={monthData.salary}
-          onChange={onChangeSalary}
-          ariaLabel="This month's salary"
-        />
+            <AmountInput
+              id="salary-input"
+              size="lg"
+              autoFocus={focusSalaryOnOpen}
+              value={monthData.salary}
+              onChange={onChangeSalary}
+              onCommit={(clean) => {
+                if (clean > 0) {
+                  setSalaryHidden(true);
+                  setFocusSalaryOnOpen(false);
+                }
+              }}
+              ariaLabel="This month's salary"
+            />
+          </>
+        )}
       </section>
 
       {/* Step 2: Expenses */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   ChevronDown,
@@ -41,6 +41,23 @@ export const HeaderControls: React.FC<HeaderControlsProps> = ({
   onRequestClearMonth,
 }) => {
   const [collapsed, setCollapsed] = useState(true);
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const currentDateTimeText = new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(now);
 
   return (
     <header className="safe-top sticky top-0 z-30 border-b border-gold-200 bg-ivory-50/95 shadow-sm backdrop-blur dark:border-gold-900/50 dark:bg-obsidian-900/95">
@@ -54,9 +71,14 @@ export const HeaderControls: React.FC<HeaderControlsProps> = ({
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold-300 bg-gradient-to-br from-gold-100 to-gold-200 text-gold-800 shadow-sm dark:border-gold-700/60 dark:from-gold-900/60 dark:to-obsidian-800 dark:text-gold-300">
               <Gem className="h-5 w-5" />
             </div>
-            <h1 className="font-serif text-[15px] font-bold leading-tight tracking-tight text-velvet-800 sm:text-lg dark:text-gold-100">
-              Salary Expense Tracker
-            </h1>
+            <div className="min-w-0">
+              <h1 className="font-serif text-[15px] font-bold leading-tight tracking-tight text-velvet-800 sm:text-lg dark:text-gold-100">
+                Salary Expense Tracker
+              </h1>
+              <p className="truncate text-[11px] font-medium tabular-nums text-gold-700 dark:text-gold-400">
+                {currentDateTimeText}
+              </p>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">

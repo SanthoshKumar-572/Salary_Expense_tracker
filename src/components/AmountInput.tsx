@@ -3,10 +3,12 @@ import React, { useEffect, useState } from 'react';
 interface AmountInputProps {
   value: number;
   onChange: (next: number) => void;
+  onCommit?: (cleanValue: number) => void;
   placeholder?: string;
   size?: 'lg' | 'md';
   ariaLabel?: string;
   id?: string;
+  autoFocus?: boolean;
 }
 
 const enInFormatter = new Intl.NumberFormat('en-IN', {
@@ -17,10 +19,12 @@ const enInFormatter = new Intl.NumberFormat('en-IN', {
 export const AmountInput: React.FC<AmountInputProps> = ({
   value,
   onChange,
+  onCommit,
   placeholder = '0',
   size = 'md',
   ariaLabel,
   id,
+  autoFocus = false,
 }) => {
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState<string>(value > 0 ? String(value) : '');
@@ -57,6 +61,7 @@ export const AmountInput: React.FC<AmountInputProps> = ({
     const clean = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
     onChange(clean);
     setDraft(clean > 0 ? enInFormatter.format(clean) : '');
+    onCommit?.(clean);
   };
 
   const isLarge = size === 'lg';
@@ -81,11 +86,17 @@ export const AmountInput: React.FC<AmountInputProps> = ({
         type="text"
         inputMode="decimal"
         aria-label={ariaLabel}
+        autoFocus={autoFocus}
         value={draft}
         placeholder={placeholder}
         onFocus={handleFocus}
         onChange={handleChange}
         onBlur={handleBlur}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.currentTarget.blur();
+          }
+        }}
         className={`w-full bg-transparent text-right font-bold tabular-nums text-stone-900 placeholder:text-stone-400 focus:outline-none dark:text-gold-50 dark:placeholder:text-stone-500 ${
           isLarge ? 'text-2xl' : 'text-base'
         }`}

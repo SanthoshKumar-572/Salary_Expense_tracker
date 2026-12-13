@@ -101,10 +101,11 @@ export async function generateAndShareMonthBill(
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: true,
   }).format(new Date());
 
   doc.setFontSize(9.5);
-  doc.text(`Generated: ${generatedAt}`, pageWidth - margin, 32, { align: 'right' });
+  doc.text(`Date: ${generatedAt}`, pageWidth - margin, 32, { align: 'right' });
 
   let y = 52;
 
