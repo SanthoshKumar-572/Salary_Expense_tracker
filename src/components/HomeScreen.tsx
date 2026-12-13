@@ -9,7 +9,7 @@ import {
   type MarketWeekKey,
   type MonthData,
 } from '../types/expense';
-import { calculateMonthTotals, formatINR, formatPercent } from '../utils/format';
+import { calculateMonthTotals, formatINR, formatPercent, formatSpentTime } from '../utils/format';
 import { AmountInput } from './AmountInput';
 import { MonthlySpendingGraph } from './SpendingCharts';
 
@@ -183,17 +183,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="space-y-2.5">
             {MONTHLY_EXPENSE_ITEMS.map((item) => {
               const amount = monthData.expenses[item.key] || 0;
+              const spentTime = amount > 0 ? formatSpentTime(monthData.itemTimestamps?.[`exp:${item.key}`]) : '';
               return (
                 <div
                   key={item.key}
                   className="grid grid-cols-[1fr_auto] items-center gap-2.5"
                 >
-                  <label
-                    htmlFor={`exp-${item.key}`}
-                    className="text-sm font-medium text-stone-800 dark:text-stone-200"
-                  >
-                    {item.label}
-                  </label>
+                  <div>
+                    <label
+                      htmlFor={`exp-${item.key}`}
+                      className="block text-sm font-medium text-stone-800 dark:text-stone-200"
+                    >
+                      {item.label}
+                    </label>
+                    {spentTime && (
+                      <span className="block text-[10px] font-medium text-gold-700 dark:text-gold-400">
+                        {spentTime}
+                      </span>
+                    )}
+                  </div>
                   <div className="w-36 sm:w-40">
                     <AmountInput
                       id={`exp-${item.key}`}
@@ -253,12 +261,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
 
             <div className="mt-2.5 grid grid-cols-[1fr_auto] items-center gap-2.5">
-              <label
-                htmlFor={`market-${selectedMarketWeek}`}
-                className="text-sm font-medium text-stone-800 dark:text-stone-200"
-              >
-                Market ({MARKET_WEEK_LABELS[selectedMarketWeek]})
-              </label>
+              <div>
+                <label
+                  htmlFor={`market-${selectedMarketWeek}`}
+                  className="block text-sm font-medium text-stone-800 dark:text-stone-200"
+                >
+                  Market ({MARKET_WEEK_LABELS[selectedMarketWeek]})
+                </label>
+                {(monthData.market?.[selectedMarketWeek] || 0) > 0 &&
+                  formatSpentTime(monthData.itemTimestamps?.[`mkt:${selectedMarketWeek}`]) && (
+                    <span className="block text-[10px] font-medium text-gold-700 dark:text-gold-400">
+                      {formatSpentTime(monthData.itemTimestamps?.[`mkt:${selectedMarketWeek}`])}
+                    </span>
+                  )}
+              </div>
               <div className="w-36 sm:w-40">
                 <AmountInput
                   id={`market-${selectedMarketWeek}`}
@@ -281,17 +297,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="space-y-2.5">
             {PEOPLE_EXPENSE_ITEMS.map((item) => {
               const amount = monthData.people[item.key] || 0;
+              const spentTime = amount > 0 ? formatSpentTime(monthData.itemTimestamps?.[`person:${item.key}`]) : '';
               return (
                 <div
                   key={item.key}
                   className="grid grid-cols-[1fr_auto] items-center gap-2.5"
                 >
-                  <label
-                    htmlFor={`person-${item.key}`}
-                    className="text-sm font-medium text-stone-800 dark:text-stone-200"
-                  >
-                    {item.label}
-                  </label>
+                  <div>
+                    <label
+                      htmlFor={`person-${item.key}`}
+                      className="block text-sm font-medium text-stone-800 dark:text-stone-200"
+                    >
+                      {item.label}
+                    </label>
+                    {spentTime && (
+                      <span className="block text-[10px] font-medium text-gold-700 dark:text-gold-400">
+                        {spentTime}
+                      </span>
+                    )}
+                  </div>
                   <div className="w-36 sm:w-40">
                     <AmountInput
                       id={`person-${item.key}`}
@@ -303,69 +327,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
               );
             })}
-          </div>
-
-          {/* Market (4 weeks: Week 1 - Week 4) */}
-          <div className="mt-3 rounded-xl border border-gold-200 bg-ivory-100/70 p-3 dark:border-gold-900/60 dark:bg-obsidian-800/50">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-stone-800 dark:text-gold-100">
-                Market (4 Weeks)
-              </span>
-              <span className="text-xs font-bold tabular-nums text-gold-700 dark:text-gold-300">
-                Total: {formatINR(totals.marketTotal)}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-4 gap-1.5">
-              {MARKET_WEEK_KEYS.map((wk) => {
-                const isActive = selectedMarketWeek === wk;
-                const wkAmt = monthData.market?.[wk] || 0;
-                return (
-                  <button
-                    key={wk}
-                    type="button"
-                    onClick={() => setSelectedMarketWeek(wk)}
-                    className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border px-1 py-1 text-center transition-colors active:scale-95 ${
-                      isActive
-                        ? 'border-gold-500 bg-gradient-to-b from-gold-600 to-gold-700 text-white shadow-sm'
-                        : 'border-gold-200 bg-ivory-50 text-stone-700 dark:border-gold-800/60 dark:bg-obsidian-900 dark:text-stone-300'
-                    }`}
-                  >
-                    <span className="text-[11px] font-bold leading-tight">
-                      {MARKET_WEEK_LABELS[wk]}
-                    </span>
-                    <span
-                      className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
-                        isActive
-                          ? 'text-gold-100'
-                          : wkAmt > 0
-                          ? 'text-gold-700 dark:text-gold-400'
-                          : 'text-stone-400 dark:text-stone-500'
-                      }`}
-                    >
-                      {formatINR(wkAmt)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-2.5 grid grid-cols-[1fr_auto] items-center gap-2.5">
-              <label
-                htmlFor={`market-${selectedMarketWeek}`}
-                className="text-sm font-medium text-stone-800 dark:text-stone-200"
-              >
-                Market ({MARKET_WEEK_LABELS[selectedMarketWeek]})
-              </label>
-              <div className="w-36 sm:w-40">
-                <AmountInput
-                  id={`market-${selectedMarketWeek}`}
-                  value={monthData.market?.[selectedMarketWeek] || 0}
-                  onChange={(val) => onChangeMarketWeek(selectedMarketWeek, val)}
-                  ariaLabel={`Market ${MARKET_WEEK_LABELS[selectedMarketWeek]}`}
-                />
-              </div>
-            </div>
           </div>
         </div>
 
@@ -379,41 +340,54 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
           {monthData.extras.length > 0 && (
             <div className="mb-3 space-y-2.5">
-              {monthData.extras.map((extra) => (
-                <div
-                  key={extra.id}
-                  className="flex flex-wrap items-center gap-2 rounded-xl border border-gold-200 bg-ivory-100/70 p-2 dark:border-gold-900/60 dark:bg-obsidian-800/60"
-                >
-                  <input
-                    type="text"
-                    value={extra.name}
-                    placeholder="Item name"
-                    onFocus={(e) => {
-                      const target = e.currentTarget;
-                      window.setTimeout(() => {
-                        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      }, 260);
-                    }}
-                    onChange={(e) => onUpdateExtra(extra.id, { name: e.target.value })}
-                    className="min-h-[44px] min-w-[120px] flex-1 rounded-lg border border-gold-200 bg-ivory-50 px-3 text-sm font-medium text-stone-900 focus:border-gold-600 focus:outline-none dark:border-gold-800/60 dark:bg-obsidian-900 dark:text-gold-50"
-                  />
-                  <div className="w-32 sm:w-36">
-                    <AmountInput
-                      value={extra.amount}
-                      onChange={(val) => onUpdateExtra(extra.id, { amount: val })}
-                      ariaLabel={extra.name || 'Extra item amount'}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveExtra(extra.id)}
-                    aria-label={`Remove ${extra.name || 'extra item'}`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-velvet-700 hover:bg-velvet-50 active:scale-95 dark:text-red-400 dark:hover:bg-red-950/40"
+              {monthData.extras.map((extra) => {
+                const spentTime =
+                  extra.amount > 0
+                    ? formatSpentTime(monthData.itemTimestamps?.[`extra:${extra.id}`])
+                    : '';
+                return (
+                  <div
+                    key={extra.id}
+                    className="rounded-xl border border-gold-200 bg-ivory-100/70 p-2 dark:border-gold-900/60 dark:bg-obsidian-800/60"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={extra.name}
+                        placeholder="Item name"
+                        onFocus={(e) => {
+                          const target = e.currentTarget;
+                          window.setTimeout(() => {
+                            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          }, 260);
+                        }}
+                        onChange={(e) => onUpdateExtra(extra.id, { name: e.target.value })}
+                        className="min-h-[44px] min-w-[120px] flex-1 rounded-lg border border-gold-200 bg-ivory-50 px-3 text-sm font-medium text-stone-900 focus:border-gold-600 focus:outline-none dark:border-gold-800/60 dark:bg-obsidian-900 dark:text-gold-50"
+                      />
+                      <div className="w-32 sm:w-36">
+                        <AmountInput
+                          value={extra.amount}
+                          onChange={(val) => onUpdateExtra(extra.id, { amount: val })}
+                          ariaLabel={extra.name || 'Extra item amount'}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveExtra(extra.id)}
+                        aria-label={`Remove ${extra.name || 'extra item'}`}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-velvet-700 hover:bg-velvet-50 active:scale-95 dark:text-red-400 dark:hover:bg-red-950/40"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {spentTime && (
+                      <p className="mt-1 px-1 text-[10px] font-medium text-gold-700 dark:text-gold-400">
+                        {spentTime}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 

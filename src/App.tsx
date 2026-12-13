@@ -179,6 +179,7 @@ export function App() {
         ...ex,
         id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
       })),
+      itemTimestamps: {},
     };
 
     setAllData((prevAll) => ({
@@ -250,49 +251,79 @@ export function App() {
               updateCurrentMonth((prev) => ({ ...prev, salary }))
             }
             onChangeExpense={(key, val) =>
-              updateCurrentMonth((prev) => ({
-                ...prev,
-                expenses: { ...prev.expenses, [key]: val },
-              }))
+              updateCurrentMonth((prev) => {
+                const nextTimestamps = { ...(prev.itemTimestamps || {}) };
+                if (val > 0) nextTimestamps[`exp:${key}`] = new Date().toISOString();
+                else delete nextTimestamps[`exp:${key}`];
+                return {
+                  ...prev,
+                  expenses: { ...prev.expenses, [key]: val },
+                  itemTimestamps: nextTimestamps,
+                };
+              })
             }
             onChangeMarketWeek={(weekKey: MarketWeekKey, val: number) =>
-              updateCurrentMonth((prev) => ({
-                ...prev,
-                market: { ...prev.market, [weekKey]: val },
-              }))
+              updateCurrentMonth((prev) => {
+                const nextTimestamps = { ...(prev.itemTimestamps || {}) };
+                if (val > 0) nextTimestamps[`mkt:${weekKey}`] = new Date().toISOString();
+                else delete nextTimestamps[`mkt:${weekKey}`];
+                return {
+                  ...prev,
+                  market: { ...prev.market, [weekKey]: val },
+                  itemTimestamps: nextTimestamps,
+                };
+              })
             }
             onChangePerson={(key, val) =>
-              updateCurrentMonth((prev) => ({
-                ...prev,
-                people: { ...prev.people, [key]: val },
-              }))
+              updateCurrentMonth((prev) => {
+                const nextTimestamps = { ...(prev.itemTimestamps || {}) };
+                if (val > 0) nextTimestamps[`person:${key}`] = new Date().toISOString();
+                else delete nextTimestamps[`person:${key}`];
+                return {
+                  ...prev,
+                  people: { ...prev.people, [key]: val },
+                  itemTimestamps: nextTimestamps,
+                };
+              })
             }
             onAddExtra={(name, amount) =>
-              updateCurrentMonth((prev) => ({
-                ...prev,
-                extras: [
-                  ...prev.extras,
-                  {
-                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                    name,
-                    amount,
-                  },
-                ],
-              }))
+              updateCurrentMonth((prev) => {
+                const newId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+                const nextTimestamps = { ...(prev.itemTimestamps || {}) };
+                if (amount > 0) nextTimestamps[`extra:${newId}`] = new Date().toISOString();
+                return {
+                  ...prev,
+                  extras: [...prev.extras, { id: newId, name, amount }],
+                  itemTimestamps: nextTimestamps,
+                };
+              })
             }
             onUpdateExtra={(id, patch: Partial<ExtraExpenseItem>) =>
-              updateCurrentMonth((prev) => ({
-                ...prev,
-                extras: prev.extras.map((item) =>
-                  item.id === id ? { ...item, ...patch } : item
-                ),
-              }))
+              updateCurrentMonth((prev) => {
+                const nextTimestamps = { ...(prev.itemTimestamps || {}) };
+                if (patch.amount !== undefined) {
+                  if (patch.amount > 0) nextTimestamps[`extra:${id}`] = new Date().toISOString();
+                  else delete nextTimestamps[`extra:${id}`];
+                }
+                return {
+                  ...prev,
+                  extras: prev.extras.map((item) =>
+                    item.id === id ? { ...item, ...patch } : item
+                  ),
+                  itemTimestamps: nextTimestamps,
+                };
+              })
             }
             onRemoveExtra={(id) =>
-              updateCurrentMonth((prev) => ({
-                ...prev,
-                extras: prev.extras.filter((item) => item.id !== id),
-              }))
+              updateCurrentMonth((prev) => {
+                const nextTimestamps = { ...(prev.itemTimestamps || {}) };
+                delete nextTimestamps[`extra:${id}`];
+                return {
+                  ...prev,
+                  extras: prev.extras.filter((item) => item.id !== id),
+                  itemTimestamps: nextTimestamps,
+                };
+              })
             }
             onDownloadPdf={handleDownloadPdf}
             isGeneratingPdf={isGeneratingPdf}

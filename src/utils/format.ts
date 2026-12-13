@@ -28,6 +28,19 @@ export function formatPercent(value: number): string {
   return `${safe.toFixed(1)}%`;
 }
 
+export function formatSpentTime(iso?: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(d);
+}
+
 export function getMonthKey(year: number, monthIndex: number): string {
   return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
 }
@@ -55,6 +68,7 @@ export function createEmptyMonthData(): MonthData {
     market,
     people,
     extras: [],
+    itemTimestamps: {},
   };
 }
 
@@ -96,7 +110,16 @@ export function normalizeMonthData(raw?: Partial<MonthData>): MonthData {
 
   const salary = Number.isFinite(Number(raw.salary)) && Number(raw.salary) > 0 ? Number(raw.salary) : 0;
 
-  return { salary, expenses, market, people, extras };
+  const itemTimestamps: Record<string, string> = {};
+  if (raw.itemTimestamps && typeof raw.itemTimestamps === 'object') {
+    for (const [k, v] of Object.entries(raw.itemTimestamps)) {
+      if (typeof v === 'string' && v.trim()) {
+        itemTimestamps[k] = v;
+      }
+    }
+  }
+
+  return { salary, expenses, market, people, extras, itemTimestamps };
 }
 
 export interface MonthTotals {

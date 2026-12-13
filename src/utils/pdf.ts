@@ -10,13 +10,14 @@ import {
   PEOPLE_EXPENSE_ITEMS,
   type MonthData,
 } from '../types/expense';
-import { calculateMonthTotals, formatPercent, formatRs } from './format';
+import { calculateMonthTotals, formatPercent, formatRs, formatSpentTime } from './format';
 
 interface BillLineItem {
   label: string;
   category: string;
   amount: number;
   pctOfSalary: number;
+  spentAt: string;
 }
 
 export interface PdfGenerationResult {
@@ -44,6 +45,7 @@ export async function generateAndShareMonthBill(
         category: 'Monthly',
         amount,
         pctOfSalary: totals.salary > 0 ? (amount / totals.salary) * 100 : 0,
+        spentAt: formatSpentTime(monthData.itemTimestamps?.[`exp:${def.key}`]) || '-',
       });
     }
   }
@@ -56,6 +58,7 @@ export async function generateAndShareMonthBill(
         category: 'Monthly',
         amount,
         pctOfSalary: totals.salary > 0 ? (amount / totals.salary) * 100 : 0,
+        spentAt: formatSpentTime(monthData.itemTimestamps?.[`mkt:${wk}`]) || '-',
       });
     }
   }
@@ -68,6 +71,7 @@ export async function generateAndShareMonthBill(
         category: 'Other (People)',
         amount,
         pctOfSalary: totals.salary > 0 ? (amount / totals.salary) * 100 : 0,
+        spentAt: formatSpentTime(monthData.itemTimestamps?.[`person:${def.key}`]) || '-',
       });
     }
   }
@@ -80,6 +84,7 @@ export async function generateAndShareMonthBill(
         category: 'Extra',
         amount,
         pctOfSalary: totals.salary > 0 ? (amount / totals.salary) * 100 : 0,
+        spentAt: formatSpentTime(monthData.itemTimestamps?.[`extra:${extra.id}`]) || '-',
       });
     }
   }
@@ -128,16 +133,17 @@ export async function generateAndShareMonthBill(
   doc.rect(margin, y - 6, contentWidth, 9, 'F');
   doc.setTextColor(51, 65, 85);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
+  doc.setFontSize(9.5);
   doc.text('Expense Item', margin + 2, y);
-  doc.text('Amount', pageWidth - margin - 34, y, { align: 'right' });
+  doc.text('Date & Time', margin + 72, y);
+  doc.text('Amount', pageWidth - margin - 26, y, { align: 'right' });
   doc.text('% of Salary', pageWidth - margin - 2, y, { align: 'right' });
 
   y += 8;
 
   // Expense rows
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10.5);
+  doc.setFontSize(10);
 
   if (itemsAboveZero.length === 0) {
     doc.setTextColor(100, 116, 139);
@@ -156,10 +162,18 @@ export async function generateAndShareMonthBill(
       }
 
       doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
       const displayLabel =
-        item.label.length > 40 ? `${item.label.slice(0, 37)}...` : item.label;
+        item.label.length > 32 ? `${item.label.slice(0, 29)}...` : item.label;
       doc.text(displayLabel, margin + 2, y);
-      doc.text(formatRs(item.amount), pageWidth - margin - 34, y, { align: 'right' });
+
+      doc.setTextColor(100, 116, 139);
+      doc.setFontSize(8.8);
+      doc.text(item.spentAt, margin + 72, y);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.text(formatRs(item.amount), pageWidth - margin - 26, y, { align: 'right' });
 
       const pctText = totals.salary > 0 ? formatPercent(item.pctOfSalary) : '-';
       doc.setTextColor(71, 85, 105);

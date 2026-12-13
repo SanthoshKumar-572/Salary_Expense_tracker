@@ -71,6 +71,7 @@ export interface MonthData {
   market: MarketWeeks;
   people: Record<string, number>;
   extras: ExtraExpenseItem[];
+  itemTimestamps?: Record<string, string>;
 }
 
 export type AllMonthsData = Record<string, MonthData>;
