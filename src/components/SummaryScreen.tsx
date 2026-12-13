@@ -11,6 +11,7 @@ import {
   getMonthKey,
   hasMonthAnyData,
 } from '../utils/format';
+import { YearlySpendingGraph } from './SpendingCharts';
 
 interface SummaryScreenProps {
   year: number;
@@ -52,6 +53,13 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
 
   return (
     <div className="space-y-4">
+      <YearlySpendingGraph
+        year={year}
+        selectedMonth={selectedMonth}
+        rows={rows}
+        onSelectMonth={onSelectMonth}
+      />
+
       <section className="overflow-hidden rounded-2xl border border-gold-300 bg-ivory-50 shadow-sm dark:border-gold-800/70 dark:bg-obsidian-900">
         <div className="border-b border-gold-200 bg-gradient-to-r from-gold-50 via-ivory-50 to-gold-50 px-4 py-3.5 dark:border-gold-900/60 dark:from-obsidian-800 dark:via-obsidian-900 dark:to-obsidian-800">
           <h2 className="font-serif text-base font-bold text-velvet-800 dark:text-gold-100">

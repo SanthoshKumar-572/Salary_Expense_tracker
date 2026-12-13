@@ -37,7 +37,16 @@ export function App() {
 
   const [allData, setAllData] = useState<AllMonthsData>({});
   const [loaded, setLoaded] = useState(false);
-  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      const cached = window.localStorage.getItem('salary_expense_tracker_theme_v1');
+      if (cached === 'dark' || cached === 'light') return cached;
+      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch {
+      // ignore
+    }
+    return 'light';
+  });
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -76,13 +85,15 @@ export function App() {
     };
   }, []);
 
-  // Apply dark mode class on <html>
+  // Apply dark mode class and color-scheme on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
     if (loaded) {
       saveThemeMode(theme);

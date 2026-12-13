@@ -8,6 +8,7 @@ import {
 } from '../types/expense';
 import { calculateMonthTotals, formatINR, formatPercent } from '../utils/format';
 import { AmountInput } from './AmountInput';
+import { MonthlySpendingGraph } from './SpendingCharts';
 
 interface HomeScreenProps {
   monthData: MonthData;
@@ -376,6 +377,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           )}
         </div>
       </section>
+
+      {/* Visual Spending Graph */}
+      <MonthlySpendingGraph monthData={monthData} />
 
       {/* Big PDF Download Button */}
       <button

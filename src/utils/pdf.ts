@@ -77,18 +77,23 @@ export async function generateAndShareMonthBill(
 
   // Header banner (Royal Velvet Maroon with 24K Gold accent stripe)
   doc.setFillColor(109, 21, 41); // #6d1529
-  doc.rect(0, 0, pageWidth, 34, 'F');
+  doc.rect(0, 0, pageWidth, 40, 'F');
   doc.setFillColor(201, 147, 34); // #c99322
-  doc.rect(0, 32.5, pageWidth, 1.5, 'F');
+  doc.rect(0, 38.5, pageWidth, 1.5, 'F');
+
+  doc.setTextColor(243, 222, 168); // #f3dea8 warm gold
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Ramasamy Salary Expense', margin, 13);
 
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(20);
-  doc.text('Monthly Expense Bill', margin, 16);
+  doc.setFontSize(19);
+  doc.text('Monthly Expense Bill', margin, 23);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(12);
-  doc.text(`${monthName} ${year}`, margin, 25);
+  doc.setFontSize(11.5);
+  doc.text(`${monthName} ${year}`, margin, 32);
 
   const generatedAt = new Intl.DateTimeFormat('en-IN', {
     day: '2-digit',
@@ -99,9 +104,9 @@ export async function generateAndShareMonthBill(
   }).format(new Date());
 
   doc.setFontSize(9.5);
-  doc.text(`Generated: ${generatedAt}`, pageWidth - margin, 25, { align: 'right' });
+  doc.text(`Generated: ${generatedAt}`, pageWidth - margin, 32, { align: 'right' });
 
-  let y = 46;
+  let y = 52;
 
   // Table header
   doc.setFillColor(241, 245, 249);
