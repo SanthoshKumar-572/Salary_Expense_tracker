@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Check, FileDown, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import {
+  MARKET_WEEK_KEYS,
+  MARKET_WEEK_LABELS,
   MONTHLY_EXPENSE_ITEMS,
   PEOPLE_EXPENSE_ITEMS,
   type ExtraExpenseItem,
+  type MarketWeekKey,
   type MonthData,
 } from '../types/expense';
 import { calculateMonthTotals, formatINR, formatPercent } from '../utils/format';
@@ -16,6 +19,7 @@ interface HomeScreenProps {
   monthData: MonthData;
   onChangeSalary: (value: number) => void;
   onChangeExpense: (key: string, value: number) => void;
+  onChangeMarketWeek: (week: MarketWeekKey, value: number) => void;
   onChangePerson: (key: string, value: number) => void;
   onAddExtra: (name: string, amount: number) => void;
   onUpdateExtra: (id: string, patch: Partial<ExtraExpenseItem>) => void;
@@ -30,6 +34,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   monthData,
   onChangeSalary,
   onChangeExpense,
+  onChangeMarketWeek,
   onChangePerson,
   onAddExtra,
   onUpdateExtra,
@@ -39,6 +44,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const [newExtraName, setNewExtraName] = useState('');
   const [newExtraAmount, setNewExtraAmount] = useState(0);
+  const [selectedMarketWeek, setSelectedMarketWeek] = useState<MarketWeekKey>('w1');
   const [salaryHidden, setSalaryHidden] = useState<boolean>(monthData.salary > 0);
   const [focusSalaryOnOpen, setFocusSalaryOnOpen] = useState(false);
 
@@ -200,6 +206,69 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               );
             })}
           </div>
+
+          {/* Market (4 weeks: Week 1 - Week 4) */}
+          <div className="mt-3 rounded-xl border border-gold-200 bg-ivory-100/70 p-3 dark:border-gold-900/60 dark:bg-obsidian-800/50">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-stone-800 dark:text-gold-100">
+                Market (4 Weeks)
+              </span>
+              <span className="text-xs font-bold tabular-nums text-gold-700 dark:text-gold-300">
+                Total: {formatINR(totals.marketTotal)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-1.5">
+              {MARKET_WEEK_KEYS.map((wk) => {
+                const isActive = selectedMarketWeek === wk;
+                const wkAmt = monthData.market?.[wk] || 0;
+                return (
+                  <button
+                    key={wk}
+                    type="button"
+                    onClick={() => setSelectedMarketWeek(wk)}
+                    className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border px-1 py-1 text-center transition-colors active:scale-95 ${
+                      isActive
+                        ? 'border-gold-500 bg-gradient-to-b from-gold-600 to-gold-700 text-white shadow-sm'
+                        : 'border-gold-200 bg-ivory-50 text-stone-700 dark:border-gold-800/60 dark:bg-obsidian-900 dark:text-stone-300'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold leading-tight">
+                      {MARKET_WEEK_LABELS[wk]}
+                    </span>
+                    <span
+                      className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? 'text-gold-100'
+                          : wkAmt > 0
+                          ? 'text-gold-700 dark:text-gold-400'
+                          : 'text-stone-400 dark:text-stone-500'
+                      }`}
+                    >
+                      {formatINR(wkAmt)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-[1fr_auto] items-center gap-2.5">
+              <label
+                htmlFor={`market-${selectedMarketWeek}`}
+                className="text-sm font-medium text-stone-800 dark:text-stone-200"
+              >
+                Market ({MARKET_WEEK_LABELS[selectedMarketWeek]})
+              </label>
+              <div className="w-36 sm:w-40">
+                <AmountInput
+                  id={`market-${selectedMarketWeek}`}
+                  value={monthData.market?.[selectedMarketWeek] || 0}
+                  onChange={(val) => onChangeMarketWeek(selectedMarketWeek, val)}
+                  ariaLabel={`Market ${MARKET_WEEK_LABELS[selectedMarketWeek]}`}
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
         <hr className="my-4 border-gold-200/80 dark:border-gold-900/50" />
@@ -234,6 +303,69 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
               );
             })}
+          </div>
+
+          {/* Market (4 weeks: Week 1 - Week 4) */}
+          <div className="mt-3 rounded-xl border border-gold-200 bg-ivory-100/70 p-3 dark:border-gold-900/60 dark:bg-obsidian-800/50">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-stone-800 dark:text-gold-100">
+                Market (4 Weeks)
+              </span>
+              <span className="text-xs font-bold tabular-nums text-gold-700 dark:text-gold-300">
+                Total: {formatINR(totals.marketTotal)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-1.5">
+              {MARKET_WEEK_KEYS.map((wk) => {
+                const isActive = selectedMarketWeek === wk;
+                const wkAmt = monthData.market?.[wk] || 0;
+                return (
+                  <button
+                    key={wk}
+                    type="button"
+                    onClick={() => setSelectedMarketWeek(wk)}
+                    className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border px-1 py-1 text-center transition-colors active:scale-95 ${
+                      isActive
+                        ? 'border-gold-500 bg-gradient-to-b from-gold-600 to-gold-700 text-white shadow-sm'
+                        : 'border-gold-200 bg-ivory-50 text-stone-700 dark:border-gold-800/60 dark:bg-obsidian-900 dark:text-stone-300'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold leading-tight">
+                      {MARKET_WEEK_LABELS[wk]}
+                    </span>
+                    <span
+                      className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? 'text-gold-100'
+                          : wkAmt > 0
+                          ? 'text-gold-700 dark:text-gold-400'
+                          : 'text-stone-400 dark:text-stone-500'
+                      }`}
+                    >
+                      {formatINR(wkAmt)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-[1fr_auto] items-center gap-2.5">
+              <label
+                htmlFor={`market-${selectedMarketWeek}`}
+                className="text-sm font-medium text-stone-800 dark:text-stone-200"
+              >
+                Market ({MARKET_WEEK_LABELS[selectedMarketWeek]})
+              </label>
+              <div className="w-36 sm:w-40">
+                <AmountInput
+                  id={`market-${selectedMarketWeek}`}
+                  value={monthData.market?.[selectedMarketWeek] || 0}
+                  onChange={(val) => onChangeMarketWeek(selectedMarketWeek, val)}
+                  ariaLabel={`Market ${MARKET_WEEK_LABELS[selectedMarketWeek]}`}
+                />
+              </div>
+            </div>
           </div>
         </div>
 

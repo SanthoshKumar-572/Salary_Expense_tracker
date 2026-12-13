@@ -3,6 +3,8 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { jsPDF } from 'jspdf';
 import {
+  MARKET_WEEK_KEYS,
+  MARKET_WEEK_LABELS,
   MONTH_NAMES,
   MONTHLY_EXPENSE_ITEMS,
   PEOPLE_EXPENSE_ITEMS,
@@ -39,6 +41,18 @@ export async function generateAndShareMonthBill(
     if (amount > 0) {
       itemsAboveZero.push({
         label: def.label,
+        category: 'Monthly',
+        amount,
+        pctOfSalary: totals.salary > 0 ? (amount / totals.salary) * 100 : 0,
+      });
+    }
+  }
+
+  for (const wk of MARKET_WEEK_KEYS) {
+    const amount = monthData.market?.[wk] || 0;
+    if (amount > 0) {
+      itemsAboveZero.push({
+        label: `Market (${MARKET_WEEK_LABELS[wk]})`,
         category: 'Monthly',
         amount,
         pctOfSalary: totals.salary > 0 ? (amount / totals.salary) * 100 : 0,

@@ -12,6 +12,7 @@ import {
   AllMonthsData,
   ExtraExpenseItem,
   MONTH_NAMES,
+  MarketWeekKey,
   MonthData,
   ThemeMode,
 } from './types/expense';
@@ -172,6 +173,7 @@ export function App() {
     const cloned: MonthData = {
       salary: prevData.salary,
       expenses: { ...prevData.expenses },
+      market: { ...prevData.market },
       people: { ...prevData.people },
       extras: prevData.extras.map((ex, idx) => ({
         ...ex,
@@ -251,6 +253,12 @@ export function App() {
               updateCurrentMonth((prev) => ({
                 ...prev,
                 expenses: { ...prev.expenses, [key]: val },
+              }))
+            }
+            onChangeMarketWeek={(weekKey: MarketWeekKey, val: number) =>
+              updateCurrentMonth((prev) => ({
+                ...prev,
+                market: { ...prev.market, [weekKey]: val },
               }))
             }
             onChangePerson={(key, val) =>

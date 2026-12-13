@@ -1,6 +1,8 @@
 import {
+  MARKET_WEEK_KEYS,
   MONTHLY_EXPENSE_ITEMS,
   PEOPLE_EXPENSE_ITEMS,
+  type MarketWeeks,
   type MonthData,
 } from '../types/expense';
 
@@ -42,6 +44,7 @@ export function createEmptyMonthData(): MonthData {
   for (const item of MONTHLY_EXPENSE_ITEMS) {
     expenses[item.key] = 0;
   }
+  const market: MarketWeeks = { w1: 0, w2: 0, w3: 0, w4: 0 };
   const people: Record<string, number> = {};
   for (const item of PEOPLE_EXPENSE_ITEMS) {
     people[item.key] = 0;
@@ -49,6 +52,7 @@ export function createEmptyMonthData(): MonthData {
   return {
     salary: 0,
     expenses,
+    market,
     people,
     extras: [],
   };
@@ -63,6 +67,14 @@ export function normalizeMonthData(raw?: Partial<MonthData>): MonthData {
     for (const item of MONTHLY_EXPENSE_ITEMS) {
       const val = Number(raw.expenses[item.key]);
       expenses[item.key] = Number.isFinite(val) && val > 0 ? val : 0;
+    }
+  }
+
+  const market: MarketWeeks = { ...empty.market };
+  if (raw.market) {
+    for (const wk of MARKET_WEEK_KEYS) {
+      const val = Number(raw.market[wk]);
+      market[wk] = Number.isFinite(val) && val > 0 ? val : 0;
     }
   }
 
@@ -84,12 +96,13 @@ export function normalizeMonthData(raw?: Partial<MonthData>): MonthData {
 
   const salary = Number.isFinite(Number(raw.salary)) && Number(raw.salary) > 0 ? Number(raw.salary) : 0;
 
-  return { salary, expenses, people, extras };
+  return { salary, expenses, market, people, extras };
 }
 
 export interface MonthTotals {
   salary: number;
   monthlyTotal: number;
+  marketTotal: number;
   peopleTotal: number;
   extrasTotal: number;
   totalSpent: number;
@@ -101,10 +114,15 @@ export interface MonthTotals {
 
 export function calculateMonthTotals(data: MonthData): MonthTotals {
   const salary = data.salary || 0;
-  const monthlyTotal = MONTHLY_EXPENSE_ITEMS.reduce(
+  const fixedMonthlyTotal = MONTHLY_EXPENSE_ITEMS.reduce(
     (sum, item) => sum + (data.expenses[item.key] || 0),
     0
   );
+  const marketTotal = MARKET_WEEK_KEYS.reduce(
+    (sum, wk) => sum + (data.market?.[wk] || 0),
+    0
+  );
+  const monthlyTotal = fixedMonthlyTotal + marketTotal;
   const peopleTotal = PEOPLE_EXPENSE_ITEMS.reduce(
     (sum, item) => sum + (data.people[item.key] || 0),
     0
@@ -125,6 +143,7 @@ export function calculateMonthTotals(data: MonthData): MonthTotals {
   return {
     salary,
     monthlyTotal,
+    marketTotal,
     peopleTotal,
     extrasTotal,
     totalSpent,
@@ -138,6 +157,7 @@ export function calculateMonthTotals(data: MonthData): MonthTotals {
 export function hasMonthAnyData(data: MonthData): boolean {
   if (data.salary > 0) return true;
   if (Object.values(data.expenses).some((v) => v > 0)) return true;
+  if (data.market && Object.values(data.market).some((v) => v > 0)) return true;
   if (Object.values(data.people).some((v) => v > 0)) return true;
   if (data.extras.some((ex) => ex.amount > 0 || ex.name.trim().length > 0)) return true;
   return false;

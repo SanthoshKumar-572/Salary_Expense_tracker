@@ -1,6 +1,8 @@
 import React from 'react';
 import { BarChart2 } from 'lucide-react';
 import {
+  MARKET_WEEK_KEYS,
+  MARKET_WEEK_LABELS,
   MONTHLY_EXPENSE_ITEMS,
   PEOPLE_EXPENSE_ITEMS,
   SHORT_MONTH_NAMES,
@@ -35,6 +37,17 @@ export const MonthlySpendingGraph: React.FC<MonthlySpendingGraphProps> = ({
     const amount = monthData.expenses[def.key] || 0;
     if (amount > 0) {
       entries.push({ id: `m-${def.key}`, label: def.label, group: 'Monthly', amount });
+    }
+  }
+  for (const wk of MARKET_WEEK_KEYS) {
+    const amount = monthData.market?.[wk] || 0;
+    if (amount > 0) {
+      entries.push({
+        id: `mkt-${wk}`,
+        label: `Market (${MARKET_WEEK_LABELS[wk]})`,
+        group: 'Monthly',
+        amount,
+      });
     }
   }
   for (const def of PEOPLE_EXPENSE_ITEMS) {

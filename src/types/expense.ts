@@ -39,8 +39,19 @@ export const MONTHLY_EXPENSE_ITEMS: FixedItemDef[] = [
   { key: 'kalaingium', label: 'Kalaingium' },
   { key: 'cable', label: 'Cable' },
   { key: 'rice', label: 'Rice' },
-  { key: 'snacks', label: 'Snacks' },
 ];
+
+export const MARKET_WEEK_KEYS = ['w1', 'w2', 'w3', 'w4'] as const;
+export type MarketWeekKey = (typeof MARKET_WEEK_KEYS)[number];
+
+export const MARKET_WEEK_LABELS: Record<MarketWeekKey, string> = {
+  w1: 'Week 1',
+  w2: 'Week 2',
+  w3: 'Week 3',
+  w4: 'Week 4',
+};
+
+export type MarketWeeks = Record<MarketWeekKey, number>;
 
 export const PEOPLE_EXPENSE_ITEMS: FixedItemDef[] = [
   { key: 'santhosh', label: 'Santhosh' },
@@ -57,6 +68,7 @@ export interface ExtraExpenseItem {
 export interface MonthData {
   salary: number;
   expenses: Record<string, number>;
+  market: MarketWeeks;
   people: Record<string, number>;
   extras: ExtraExpenseItem[];
 }
